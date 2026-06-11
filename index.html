@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>IELTS 6.5 単語帳</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea { -webkit-user-select: text; user-select: text; }
+        
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 15px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            color: var(--text);
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .tab-btn:active {
+            opacity: 0.8;
+        }
+        
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* フラッシュカード */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 45px 20px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .card:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .word-display {
+            font-size: 2.5em;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 20px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        
+        .meaning-display {
+            font-size: 1.4em;
+            color: var(--success);
+            font-weight: 700;
+            display: none;
+            margin-bottom: 15px;
+        }
+        
+        .meaning-display.show {
+            display: block;
+        }
+        
+        .card-hint {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-top: 15px;
+            font-style: italic;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 14px 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            grid-column: span 2;
+        }
+        
+        .btn-primary:active {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #cbd5e1;
+            color: var(--text);
+        }
+        
+        .btn-secondary:active {
+            background: #94a3b8;
+        }
+        
+        /* リスト */
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #f0f9ff;
+        }
+        
+        .word-list {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .list-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .list-item:active {
+            background: #f0f9ff;
+        }
+        
+        .list-word {
+            font-weight: 700;
+            color: var(--primary);
+            flex: 1;
+        }
+        
+        .list-meaning {
+            color: var(--text-light);
+            font-size: 0.9em;
+            text-align: right;
+            margin-left: 10px;
+            flex: 1;
+        }
+        
+        /* 統計 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+        
+        .qr-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .qr-title {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .qr-url {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            font-size: 0.8em;
+            color: var(--primary);
+            word-break: break-all;
+            font-weight: 600;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.6em;
+            }
+            
+            .word-display {
+                font-size: 2em;
+            }
+            
+            .meaning-display {
+                font-size: 1.2em;
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .btn-primary {
+                grid-column: span 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📚 IELTS 6.5</h1>
+        <p id="device-info">デバイスIPアドレスを読み込み中...</p>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('flashcard')">📖 単語帳</button>
+        <button class="tab-btn" onclick="switchTab('list')">📋 一覧</button>
+        <button class="tab-btn" onclick="switchTab('qr')">📱 共有</button>
+    </div>
+    
+    <!-- フラッシュカード -->
+    <div id="flashcard" class="panel active">
+        <div class="progress-text">
+            <span id="current">1</span> / <span id="total">146</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="card" onclick="toggleMeaning()">
+            <div class="word-display" id="word">a lot</div>
+            <div class="meaning-display" id="meaning"></div>
+            <div class="card-hint" id="hint">タップで同義語を表示</div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-secondary" onclick="prevCard()">⬅️ 前へ</button>
+            <button class="btn btn-secondary" onclick="shuffleList()">🔀 シャッフル</button>
+            <button class="btn btn-primary" onclick="nextCard()">次へ ➡️</button>
+        </div>
+    </div>
+    
+    <!-- リスト -->
+    <div id="list" class="panel">
+        <input type="text" class="search-input" id="search" placeholder="単語を検索..." oninput="filterWords()">
+        <div class="word-list" id="wordList"></div>
+    </div>
+    
+    <!-- QRコード -->
+    <div id="qr" class="panel">
+        <div class="qr-container">
+            <div class="qr-title">📱 スマホでスキャン</div>
+            <div id="qrcode"></div>
+            <div class="qr-url" id="qr-url">URLを生成中...</div>
+        </div>
+        
+        <div style="background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <h3 style="color: var(--text-light); margin-bottom: 10px;">ℹ️ 使い方</h3>
+            <p style="font-size: 0.9em; color: var(--text-light); line-height: 1.6;">
+                1. 上のQRコードをスマホのカメラで読み込む<br>
+                2. または下のURLを直接スマホで開く<br>
+                3. 同じネットワークなら即座にアクセス可能
+            </p>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div style="background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <h3 style="color: var(--text-light); margin-bottom: 10px;">📊 統計</h3>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-words">146</div>
+                    <div class="stat-label">総単語数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="learned-words">0</div>
+                    <div class="stat-label">学習済</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+// 単語データ
+const WORDS = [
+    {w: "a lot", s: "many, numerous"},
+    {w: "abundant", s: "plentiful"},
+    {w: "academic", s: "scholarly, educational"},
+    {w: "accelerate", s: "increase"},
+    {w: "access", s: "entry, admission"},
+    {w: "accessible", s: "available"},
+    {w: "account", s: "explain"},
+    {w: "account for", s: "explain"},
+    {w: "accumulate", s: "collect"},
+    {w: "achievement", s: "accomplishment, success"},
+    {w: "adaptation", s: "adjustment"},
+    {w: "adhere", s: "stick"},
+    {w: "adjunct", s: "addition"},
+    {w: "administered", s: "managed"},
+    {w: "adolescence", s: "teenage years"},
+    {w: "adorn", s: "decorate"},
+    {w: "adults", s: "grown-ups, mature individuals"},
+    {w: "adversely", s: "negatively"},
+    {w: "advertisement", s: "promotion, publicity"},
+    {w: "advocate", s: "proponent"},
+    {w: "aesthetically", s: "artistically"},
+    {w: "after", s: "following, subsequently"},
+    {w: "agree", s: "accept, consent"},
+    {w: "AI", s: "artificial intelligence"},
+    {w: "aided", s: "helped"},
+    {w: "air", s: "atmosphere"},
+    {w: "alert", s: "wary"},
+    {w: "algorithm", s: "set of rules, process"},
+    {w: "alien", s: "extraterrestrial being"},
+    {w: "almost", s: "nearly, approximately, virtually"},
+    {w: "also", s: "in addition, moreover, furthermore"},
+    {w: "alter", s: "change"},
+    {w: "alternative", s: "option"},
+    {w: "altogether", s: "completely"},
+    {w: "analysis", s: "examination, evaluation"},
+    {w: "ancestors", s: "forefathers, predecessors"},
+    {w: "ancient", s: "old, antique"},
+    {w: "ancillary", s: "secondary"},
+    {w: "animal", s: "fauna, creature"},
+    {w: "annihilate", s: "conquer"},
+    {w: "antagonist", s: "enemy"},
+    {w: "antecedent", s: "predecessor"},
+    {w: "anticipate", s: "look forward to"},
+    {w: "anxiety", s: "worry, nervousness"},
+    {w: "appealing", s: "attractive"},
+    {w: "apply", s: "used for"},
+    {w: "appreciated", s: "recognized"},
+    {w: "archeology", s: "historical excavation"},
+    {w: "arduous", s: "difficult"},
+    {w: "article", s: "object"},
+    {w: "artifact", s: "object, relic"},
+    {w: "as well as", s: "along with, in addition to"},
+    {w: "ascend", s: "climb"},
+    {w: "assemble", s: "gather"},
+    {w: "asset", s: "property, resource"},
+    {w: "assignment", s: "homework, task"},
+    {w: "assortment", s: "variety"},
+    {w: "assumption", s: "belief"},
+    {w: "asteroid", s: "space rock"},
+    {w: "astronaut", s: "space traveler"},
+    {w: "astronomy", s: "study of stars"},
+    {w: "attachment", s: "preference for"},
+    {w: "attained", s: "achieved"},
+    {w: "attention span", s: "focus duration"},
+    {w: "attire/costume", s: "clothing"},
+    {w: "attribute", s: "credit"},
+    {w: "automation", s: "robotization, mechanization"},
+    {w: "average", s: "mean, typical"},
+    {w: "avid", s: "eager"},
+    {w: "backup", s: "copy, duplicate"},
+    {w: "barren", s: "infertile"},
+    {w: "battlefield", s: "combat zone"},
+    {w: "because", s: "since, as, due to"},
+    {w: "because of", s: "due to, owing to"},
+    {w: "before", s: "prior to, previously"},
+    {w: "behavior", s: "conduct, action"},
+    {w: "believe", s: "trust, assume"},
+    {w: "beneficial", s: "helpful, advantageous"},
+    {w: "bias", s: "prejudice"},
+    {w: "bilingual", s: "multilingual, two languages"},
+    {w: "bind", s: "tie"},
+    {w: "biodiversity", s: "species variety"},
+    {w: "boosted", s: "raised"},
+    {w: "bound", s: "limit"},
+    {w: "brand", s: "label, trademark"},
+    {w: "break", s: "departure from"},
+    {w: "brief look", s: "glance"},
+    {w: "bring about", s: "cause"},
+    {w: "brittle", s: "easily broken"},
+    {w: "budget", s: "financial plan"},
+    {w: "business", s: "company, enterprise"},
+    {w: "but", s: "however, although, nevertheless"},
+    {w: "calculate", s: "determine"},
+    {w: "carbon dioxide", s: "CO2"},
+    {w: "carried on", s: "continued"},
+    {w: "cease", s: "stop"},
+    {w: "celestial", s: "astronomical"},
+    {w: "cell", s: "biological unit"},
+    {w: "chance/accidental", s: "unplanned"},
+    {w: "characteristics", s: "qualities"},
+    {w: "chemistry", s: "chemical science"},
+    {w: "childhood", s: "youth, early years"},
+    {w: "children", s: "kids, young people, minors"},
+    {w: "chronicle", s: "describe"},
+    {w: "civilization", s: "society, culture"},
+    {w: "claim", s: "assert, state"},
+    {w: "classify", s: "categorize"},
+    {w: "classroom", s: "learning environment"},
+    {w: "clear", s: "obvious, evident, apparent"},
+    {w: "client", s: "customer, account"},
+    {w: "climate", s: "weather pattern"},
+    {w: "clinic", s: "health facility, outpatient center"},
+    {w: "cloud computing", s: "online storage"},
+    {w: "clue", s: "information"},
+    {w: "cluster", s: "group"},
+    {w: "coarse", s: "rough/crude"},
+    {w: "code", s: "script, language"},
+    {w: "cognition", s: "thinking, understanding"},
+    {w: "colonial", s: "imperial, overseas"},
+    {w: "comet", s: "icy celestial object"},
+    {w: "common", s: "frequent, widespread, usual"},
+    {w: "communication", s: "interaction, connection"},
+    {w: "community", s: "society, group"},
+    {w: "competition", s: "rivalry, contest"},
+    {w: "component", s: "parts"},
+    {w: "compose", s: "focus on"},
+    {w: "comprise", s: "consist of"},
+    {w: "concealed", s: "covered"},
+    {w: "concentration", s: "focus, attention"},
+    {w: "conclusive", s: "definitive"},
+    {w: "concrete", s: "specific"},
+    {w: "confine", s: "limit"},
+    {w: "confirm", s: "uphold"},
+    {w: "conflict", s: "warfare, fight"},
+    {w: "conflicting", s: "opposing"},
+    {w: "connect", s: "link, join"},
+    {w: "conquer", s: "defeat, overcome"},
+    {w: "consequence", s: "result"},
+    {w: "conservation", s: "preservation, protection"},
+    {w: "conserve", s: "store"},
+    {w: "considerable", s: "substantial/many"},
+    {w: "consistent", s: "constant"},
+    {w: "conspicuous", s: "noticeable"},
+    {w: "constituent", s: "component"},
+    {w: "constitute", s: "make up"},
+    {w: "consumer", s: "customer, buyer"},
+    {w: "contaminate", s: "pollute, spoil"},
+    {w: "contemporary", s: "existing"},
+    {w: "convergence", s: "gathering"},
+    {w: "convert", s: "change"},
+    {w: "converted", s: "changed"},
+    {w: "correspondingly", s: "similarly"},
+    {w: "cost", s: "expense, expenditure"},
+    {w: "count", s: "weigh"},
+    {w: "counteract", s: "negate"},
+    {w: "counterpart", s: "version"},
+    {w: "crime", s: "offense, illegal act"},
+    {w: "crisscross", s: "move back and forth"},
+    {w: "critical judge of fine arts", s: "connoisseur"},
+    {w: "criticize", s: "blame, disapprove"},
+    {w: "crucial", s: "important"},
+    {w: "culture", s: "tradition, custom"},
+    {w: "cumbersome", s: "burdensome"},
+    {w: "curriculum", s: "syllabus, course"},
+    {w: "cybersecurity", s: "data protection"},
+    {w: "dampen", s: "moisten"},
+    {w: "daring", s: "bold"},
+    {w: "data", s: "information, figures"},
+    {w: "database", s: "data system"},
+    {w: "decline", s: "fall, collapse"},
+    {w: "deforestation", s: "forest loss"},
+    {w: "deft", s: "skilled"},
+    {w: "degree", s: "qualification, diploma"},
+    {w: "deliberate", s: "careful"},
+    {w: "demand", s: "require"},
+    {w: "demise", s: "death"},
+    {w: "demonstrate", s: "show"},
+    {w: "dense", s: "thick"},
+    {w: "depress", s: "lower"},
+    {w: "depression", s: "sadness, despair"},
+    {w: "derive/acquire", s: "obtain"},
+    {w: "derived from", s: "based on"},
+    {w: "design", s: "plan, engineer"},
+    {w: "despite", s: "although, even though"},
+    {w: "detectable", s: "apparent"},
+    {w: "detecting", s: "finding"},
+    {w: "devastated", s: "ruined"},
+    {w: "develop", s: "create, invent"},
+    {w: "developing", s: "evolving"},
+    {w: "development", s: "growth, progress"},
+    {w: "device", s: "gadget, tool"},
+    {w: "devote to", s: "dedicate"},
+    {w: "diagnosis", s: "identification, analysis"},
+    {w: "dictate", s: "determine"},
+    {w: "different", s: "distinct, unlike"},
+    {w: "difficult", s: "challenging, demanding"},
+    {w: "diffuse", s: "travel"},
+    {w: "digital", s: "electronic, computerized"},
+    {w: "disagree", s: "oppose, reject"},
+    {w: "disaster", s: "catastrophe"},
+    {w: "discard", s: "get rid of"},
+    {w: "discover", s: "find, uncover"},
+    {w: "discovery", s: "finding, breakthrough"},
+    {w: "discrimination", s: "unfair treatment, bias"},
+    {w: "disease", s: "illness, condition"},
+    {w: "disorder", s: "condition, illness"},
+    {w: "display", s: "show, exhibit"},
+    {w: "dispute", s: "argument"},
+    {w: "disseminate", s: "spread/impart"},
+    {w: "distinct", s: "separate/different"},
+    {w: "distinguish", s: "differentiate"},
+    {w: "divergence", s: "difference"},
+    {w: "diverse", s: "dissimilar"},
+    {w: "dividing line", s: "boundary"},
+    {w: "DNA", s: "genetic code"},
+    {w: "doctor", s: "physician, medical practitioner"},
+    {w: "document", s: "record, manuscript"},
+    {w: "domain", s: "field"},
+    {w: "dominate", s: "be prevalent in"},
+    {w: "doubt", s: "question, suspect"},
+    {w: "download", s: "transfer, fetch"},
+    {w: "dramatic", s: "striking"},
+    {w: "drastic", s: "radical"},
+    {w: "drastically", s: "severely"},
+    {w: "draw", s: "attract"},
+    {w: "durability", s: "endurance"},
+    {w: "durable", s: "long-lasting"},
+    {w: "during", s: "while, in the course of"},
+    {w: "dwelling", s: "house"},
+    {w: "dynasty", s: "lineage, royal family"},
+    {w: "eager", s: "enthusiastic"},
+    {w: "easily moved", s: "portable"},
+    {w: "easy", s: "simple, effortless"},
+    {w: "economy", s: "financial system"},
+    {w: "ecosystem", s: "ecological system"},
+    {w: "education", s: "schooling, instruction"},
+    {w: "effect", s: "influence"},
+    {w: "effective", s: "efficient, successful"},
+    {w: "efficiency", s: "effectiveness"},
+    {w: "elderly", s: "seniors, older adults"},
+    {w: "elevate", s: "promote"},
+    {w: "elicit", s: "bring out"},
+    {w: "embraced", s: "welcomed"},
+    {w: "emerge", s: "appear"},
+    {w: "emergency", s: "crisis, urgent case"},
+    {w: "emission", s: "discharge, release"},
+    {w: "emit", s: "give off"},
+    {w: "emitting", s: "producing"},
+    {w: "emotion", s: "feeling, affect"},
+    {w: "emphasize", s: "stress"},
+    {w: "empire", s: "kingdom, dominion"},
+    {w: "employ", s: "use"},
+    {w: "employee", s: "worker, staff member"},
+    {w: "employer", s: "boss, manager"},
+    {w: "enable", s: "allow"},
+    {w: "enactment", s: "performance"},
+    {w: "encompass", s: "include"},
+    {w: "energy", s: "power, force"},
+    {w: "engineer", s: "technician, builder"},
+    {w: "ensures", s: "guarantees"},
+    {w: "entire", s: "whole"},
+    {w: "entity", s: "object"},
+    {w: "entomb", s: "trap"},
+    {w: "entrepreneur", s: "businessperson, founder"},
+    {w: "environment", s: "surroundings, habitat"},
+    {w: "equal", s: "same, identical"},
+    {w: "equality", s: "fairness, balance"},
+    {w: "era", s: "period of time"},
+    {w: "eradicate", s: "eliminate"},
+    {w: "erroneous ideas", s: "misconception"},
+    {w: "erroneously identified as", s: "mistake"},
+    {w: "essence", s: "basic nature"},
+    {w: "essential", s: "fundamental"},
+    {w: "establish", s: "create"},
+    {w: "estimated", s: "judged"},
+    {w: "evidence", s: "indicate"},
+    {w: "evolution", s: "development, progression"},
+    {w: "exactly", s: "precisely, specifically"},
+    {w: "exalted", s: "superior"},
+    {w: "exam", s: "test, assessment"},
+    {w: "execute", s: "create"},
+    {w: "exercise", s: "utilize"},
+    {w: "exert", s: "cause"},
+    {w: "exorbitant", s: "expensive"},
+    {w: "expansion", s: "growth, enlargement"},
+    {w: "expendable", s: "unprofitable"},
+    {w: "experiment", s: "test, trial"},
+    {w: "exploration", s: "discovery, investigation"},
+    {w: "explorer", s: "adventurer, voyager"},
+    {w: "expose", s: "subject to"},
+    {w: "extend", s: "stretch"},
+    {w: "extinction", s: "disappearance"},
+    {w: "extol", s: "praise"},
+    {w: "extract", s: "remove"},
+    {w: "extraordinary", s: "supreme"},
+    {w: "fabricate", s: "make"},
+    {w: "fabricating", s: "constructing"},
+    {w: "faction", s: "side"},
+    {w: "family", s: "household, relatives"},
+    {w: "fast", s: "quick, rapid"}
+];
+
+let currentIndex = 0;
+let isMeaningShown = false;
+let displayWords = [...WORDS];
+let learnedWords = new Set();
+
+// Initialize
+function init() {
+    displayWords = [...WORDS];
+    currentIndex = 0;
+    isMeaningShown = false;
+    renderList();
+    updateCard();
+    generateQR();
+    updateStats();
+    window.addEventListener('beforeunload', saveData);
+    loadData();
+}
+
+// タブ切り替え
+function switchTab(tabName) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+    
+    if (tabName === 'qr') {
+        generateQR();
+    }
+}
+
+// フラッシュカード更新
+function updateCard() {
+    const word = displayWords[currentIndex];
+    document.getElementById('word').textContent = word.w;
+    document.getElementById('meaning').textContent = word.s;
+    document.getElementById('meaning').classList.remove('show');
+    document.getElementById('hint').textContent = 'タップで同義語を表示';
+    document.getElementById('current').textContent = currentIndex + 1;
+    document.getElementById('total').textContent = displayWords.length;
+    
+    const progress = ((currentIndex + 1) / displayWords.length) * 100;
+    document.getElementById('progress').style.width = progress + '%';
+    
+    isMeaningShown = false;
+}
+
+// 意味を表示/隠す
+function toggleMeaning() {
+    isMeaningShown = !isMeaningShown;
+    const meaning = document.getElementById('meaning');
+    const hint = document.getElementById('hint');
+    
+    if (isMeaningShown) {
+        meaning.classList.add('show');
+        hint.textContent = 'タップで隠す';
+    } else {
+        meaning.classList.remove('show');
+        hint.textContent = 'タップで同義語を表示';
+    }
+}
+
+// 次のカード
+function nextCard() {
+    if (currentIndex < displayWords.length - 1) {
+        currentIndex++;
+        updateCard();
+    }
+}
+
+// 前のカード
+function prevCard() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        updateCard();
+    }
+}
+
+// シャッフル
+function shuffleList() {
+    for (let i = displayWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [displayWords[i], displayWords[j]] = [displayWords[j], displayWords[i]];
+    }
+    currentIndex = 0;
+    updateCard();
+}
+
+// リストを描画
+function renderList() {
+    const listContainer = document.getElementById('wordList');
+    listContainer.innerHTML = '';
+    
+    displayWords.forEach(word => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+            <div class="list-word">${word.w}</div>
+            <div class="list-meaning">${word.s}</div>
+        `;
+        listContainer.appendChild(div);
+    });
+}
+
+// リストをフィルタ
+function filterWords() {
+    const query = document.getElementById('search').value.toLowerCase();
+    const items = document.querySelectorAll('.list-item');
+    
+    items.forEach(item => {
+        const text = item.innerText.toLowerCase();
+        item.style.display = text.includes(query) ? 'flex' : 'none';
+    });
+}
+
+// QRコード生成
+function generateQR() {
+    const container = document.getElementById('qrcode');
+    container.innerHTML = '';
+    
+    // ローカルIPを取得
+    fetch('https://api.ipify.org?format=json')
+        .then(r => r.json())
+        .then(data => {
+            // localhost を試す
+            const url = `http://localhost:8000`;
+            document.getElementById('qr-url').textContent = url;
+            
+            new QRCode(container, {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+        })
+        .catch(() => {
+            // フォールバック
+            const url = `http://127.0.0.1:8000`;
+            document.getElementById('qr-url').textContent = url;
+            
+            new QRCode(container, {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+        });
+}
+
+// 統計更新
+function updateStats() {
+    document.getElementById('total-words').textContent = WORDS.length;
+    document.getElementById('learned-words').textContent = learnedWords.size;
+}
+
+// データ保存
+function saveData() {
+    localStorage.setItem('ielts-learned', JSON.stringify(Array.from(learnedWords)));
+}
+
+// データ読込
+function loadData() {
+    const saved = localStorage.getItem('ielts-learned');
+    if (saved) {
+        learnedWords = new Set(JSON.parse(saved));
+        updateStats();
+    }
+}
+
+// IPアドレス表示
+function showDeviceInfo() {
+    fetch('https://api.ipify.org?format=json')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('device-info').textContent = `Local: http://localhost:8000`;
+        })
+        .catch(() => {
+            document.getElementById('device-info').textContent = `http://127.0.0.1:8000`;
+        });
+}
+
+// 初期化
+init();
+showDeviceInfo();
+</script>
+
+</body>
+</html>
